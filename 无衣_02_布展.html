@@ -28,15 +28,15 @@ h1[tabindex]:focus,h2[tabindex]:focus{outline:none}
 @media(max-width:480px){.section-head{flex-direction:column;align-items:flex-start}.section-head .action-row{width:100%}.shelf-heading h3{font-size:var(--body)}.collection{padding:10px 8px}.artifact button.pick{min-height:105px}.artifact svg{height:70px}.artifact .detail-pick{min-height:44px}.case-heading{letter-spacing:0}.case-plaque{left:20%;right:20%}.placed .object-label{padding:0 2px}.entry-overlay .eyebrow{letter-spacing:.1em}.entry-bottom p{font-size:var(--small)}nav{gap:10px}.quote-editor{grid-template-columns:1fr 1fr}.final-slots{grid-template-columns:1fr 1fr}.final-artifact{padding:10px}.final-artifact svg{height:140px}.cabinet-tools{margin-top:8px}.cabinet-tools .action-row{gap:6px}.cabinet-tools button{font-size:var(--small);padding:3px 7px}}
 /* 用原展柜的宽高计算展品尺寸，加长展柜时展品不会随之拉宽。 */
 .exhibit-zone{max-width:none;min-width:0}
-.cabinet-scroll{container-type:inline-size;overflow-x:auto}
+.cabinet-scroll{container-type:inline-size}
 .cabinet{
  --old-width:min(1040px,100cqw);--old-height:calc(var(--old-width) * 590 / 1040);
- --glass-ratio:.876;--length:2.4;
- width:max(100%,calc(var(--old-width) * var(--length)));max-width:none;
+ --glass-ratio:.876;
+ width:100%;max-width:none;
  height:calc(var(--old-height) * 1.25);aspect-ratio:auto;overflow:hidden;touch-action:pan-x pan-y
 }
 @media(min-width:1001px){.cabinet{--old-height:max(250px,calc(100vh - 590px));--old-width:min(100cqw,1040px,calc(var(--old-height) * 2.6))}}
-@media(max-width:768px){.cabinet{--old-height:calc(var(--old-width) / 1.55);--glass-ratio:.86;--length:3.5}}
+@media(max-width:768px){.cabinet{--old-height:calc(var(--old-width) / 1.55);--glass-ratio:.86}}
 .display-area{touch-action:pan-x pan-y}
 .case-plaque{bottom:4%;height:13%}
 .placed{--width-ratio:.12}
@@ -52,6 +52,9 @@ h1[tabindex]:focus,h2[tabindex]:focus{outline:none}
  --h:calc(min(100%,var(--base-h) * 1.75) * .8 * var(--scale));
  height:var(--h);min-height:0;left:var(--x);top:clamp(calc(var(--h) / 2),var(--y),calc(100% - var(--h) / 2))
 }
+.placed,.placed:active{transition:none;transform:translate(-50%,-50%) scale(var(--fit,1))}
+.placed.selected{outline:0;background:transparent}
+.placed.selected .object-label{outline:2px solid #805528}
 .placed svg{min-height:0;height:max(50%,calc(100% - 30px))}
 .stage-title{text-align:center;padding:4px;border-bottom:1px solid #b59872;font-weight:600}
 #sizeTools:not([hidden]){display:inline-flex;align-items:center;gap:.4em}#sizeValue{min-width:4ch;text-align:center;font-variant-numeric:tabular-nums}
@@ -134,7 +137,12 @@ function assign(id,x,y){
  if(existing<0)state.placements.push(p);else state.placements[existing]=p;
  selected=id;save();renderCurate();document.querySelector('.placed.selected')?.scrollIntoView({block:'nearest',inline:'nearest'});notify(`“${byId(id).name}”已放入展柜，可继续拖动调整。`);
 }
-function assignAtPoint(id,x,y){const r=$('displayArea').getBoundingClientRect();assign(id,(x-r.left)/r.width*100,(y-r.top)/r.height*100);}
+function assignAtPoint(id,x,y){
+ const r=$('displayArea').getBoundingClientRect();
+ const target=document.elementFromPoint(x,y)?.closest('.placed');
+ const slot=state.placements.find(p=>p.id===target?.dataset.item);
+ assign(id,slot?.x??(x-r.left)/r.width*100,(y-r.top)/r.height*100);
+}
 function autoPlace(id){const n=state.placements.length;assign(id,10+(n%CAPACITY)*13.4,54);}
 function removeItem(id){state.placements=state.placements.filter(p=>p.id!==id);if(selected===id)selected=null;save();renderCurate();notify('展品已归还候选区');}
 function openTeacher(){if($('teacherDialog').open)return;$('confirmReset').hidden=true;$('resetRequest').hidden=false;$('teacherAnswers').open=false;$('teacherDialog').showModal();}
@@ -143,9 +151,36 @@ function resetAll(){
  state=initialState();selected=null;$('teacherDialog').close();renderCurate();
  $('saveStatus').textContent=removed?'本次布展已重置':'无法清除缓存 · 当前画面已重置';$('saveStatus').classList.toggle('error',!removed);notify(removed?'已清空，欢迎下一组布展人':'当前画面已清空，但浏览器拒绝清除缓存');
 }
+function packExhibits(){
+ const area=$('displayArea'),width=area.clientWidth;
+ const buttons=Array.from(area.querySelectorAll('.placed')).sort((a,b)=>parseFloat(a.style.getPropertyValue('--x'))-parseFloat(b.style.getPropertyValue('--x')));
+ if(!width||!buttons.length)return;
+ area.style.setProperty('--fit',1);
+ // Measure the drawing and label, excluding the transparent margins of each SVG.
+ const bounds=buttons.map(button=>{
+  const box=button.getBoundingClientRect(),art=button.querySelector('svg g').getBoundingClientRect(),label=button.querySelector('span').getBoundingClientRect();
+  const left=Math.min(art.left-2,label.left)-box.left;
+  const right=Math.max(art.right+2,label.right)-box.left;
+  return {left,right,width:right-left,buttonWidth:box.width};
+ });
+ const gap=2,total=bounds.reduce((sum,b)=>sum+b.width,0);
+ const fit=Math.min(1,(width-gap*(buttons.length-1)-2)/total);
+ area.style.setProperty('--fit',fit);
+ const rowWidth=total*fit+gap*(buttons.length-1);
+ const anchor=buttons.reduce((sum,b)=>sum+parseFloat(b.style.getPropertyValue('--x')),0)/buttons.length;
+ let cursor=clamp(width*anchor/100-rowWidth/2,1,width-rowWidth-1);
+ buttons.forEach((button,index)=>{
+  const b=bounds[index];
+  button.style.left=(cursor+(b.buttonWidth/2-b.left)*fit)+'px';
+  button.style.clipPath='inset(-3px '+(b.buttonWidth-b.right)+'px -3px '+b.left+'px)';
+  cursor+=b.width*fit+gap;
+ });
+}
+new ResizeObserver(packExhibits).observe($('displayArea'));
 function renderCurate(){
  $('tray').innerHTML=items.map(i=>`<article class="artifact"><button class="pick ${selected===i.id?'selected':''} ${state.placements.some(p=>p.id===i.id)?'used':''}" data-item="${i.id}" aria-pressed="${selected===i.id}" aria-label="选择展品${i.name}">${i.art}<strong>${i.name}</strong></button><button class="detail-pick" data-detail="${i.id}" aria-label="查看${i.name}详情">查看</button></article>`).join('');
  $('placedItems').innerHTML=state.placements.map(p=>{const i=byId(p.id);return `<button class="placed ${selected===p.id?'selected':''}" data-item="${i.id}" data-kind="${i.kind||'cloth'}" style="--x:${p.x}%;--y:${p.y}%;--scale:${p.scale}" aria-label="柜内${i.name}，可拖动调整位置" aria-pressed="${selected===p.id}">${i.art}<span class="object-label">${i.name}</span></button>`;}).join('');
+ packExhibits();
  const placed=state.placements.find(p=>p.id===selected);
  $('sizeTools').hidden=!placed;
  if(placed){$('sizeValue').value=Math.round(placed.scale*100)+'%';$('smaller').disabled=placed.scale<=0.25;$('larger').disabled=placed.scale>=1.25;}
