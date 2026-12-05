@@ -54,7 +54,8 @@ h1[tabindex]:focus,h2[tabindex]:focus{outline:none}
 }
 .placed,.placed:active{transition:none;transform:translate(-50%,-50%) scale(var(--fit,1))}
 .placed.selected{outline:0;background:transparent}
-.placed.selected .object-label{outline:2px solid #805528}
+.placed{clip-path:inset(-3px var(--frame-right) -3px var(--frame-left))}
+.placed.selected::after{content:"";position:absolute;inset:-2px var(--frame-right) -2px var(--frame-left);border:2px solid #ffe5b1;box-shadow:inset 0 0 0 1px #805528;border-radius:3px;pointer-events:none}
 .placed svg{min-height:0;height:max(50%,calc(100% - 30px))}
 .stage-title{text-align:center;padding:4px;border-bottom:1px solid #b59872;font-weight:600}
 #sizeTools:not([hidden]){display:inline-flex;align-items:center;gap:.4em}#sizeValue{min-width:4ch;text-align:center;font-variant-numeric:tabular-nums}
@@ -156,7 +157,8 @@ function positionExhibits(){
   const b=bounds[index];
   const x=parseFloat(button.style.getPropertyValue('--x'))*width/100;
   button.style.left=clamp(x,(b.buttonWidth/2-b.left)*fit,width-(b.right-b.buttonWidth/2)*fit)+'px';
-  button.style.clipPath='inset(-3px '+(b.buttonWidth-b.right)+'px -3px '+b.left+'px)';
+  button.style.setProperty('--frame-left',(b.left-3)+'px');
+  button.style.setProperty('--frame-right',(b.buttonWidth-b.right-3)+'px');
  });
 }
 new ResizeObserver(positionExhibits).observe($('displayArea'));
