@@ -26,28 +26,46 @@ h1[tabindex]:focus,h2[tabindex]:focus{outline:none}
 @media(max-width:1000px){.collection #tray{grid-template-columns:repeat(5,minmax(0,1fr))}.shelf-heading .fine{display:none}.cabinet-tools{align-items:flex-start;flex-direction:column}.case-plaque{font-size:var(--body)}.case-plaque span{display:none}.section-head h2{font-size:var(--sub)}.placed .object-label{padding:0 5px}.collection{padding:10px 14px}.artifact button.pick{min-height:130px}.artifact svg{height:92px}.case-heading{font-size:var(--small)}}
 @media(max-width:768px){main{padding:14px 3%}.section-head{flex-direction:row;align-items:center;gap:10px}.section-head .eyebrow{display:none}.section-head .action-row{gap:6px}.section-head button{padding:5px 8px}.section-head h2{font-size:var(--body)}header{padding:10px 3%}.brand{font-size:var(--body)}nav{gap:20px}.entrance{min-height:560px;max-height:none;height:75vh}.entry-overlay{top:8%;left:5%;right:5%}.entry-overlay h1{font-size:var(--hero)}.entry-bottom{left:6%;right:6%;bottom:6%}.entry-bottom .primary{min-width:230px}.entry-subtitle{font-size:var(--body)}.case-plaque{font-size:var(--small);letter-spacing:.2em}.cabinet{aspect-ratio:1.55}.display-area{left:7%;right:7%}.placed{--base-w:19%;--base-h:46%}.placed[data-kind=weapon]{--base-w:14%;--base-h:64%}.placed[data-kind=wide]{--base-w:22%;--base-h:54%}.placed .object-label{font-size:var(--small);padding:0 3px}.cabinet-tools button{padding:3px 10px}.final-slots{grid-template-columns:repeat(2,minmax(0,1fr))}.shelf-heading p{display:none}.collection #tray{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.artifact button.pick{min-height:114px}.artifact svg{height:77px}.artifact strong{font-size:var(--small)}footer{font-size:var(--small)}}
 @media(max-width:480px){.section-head{flex-direction:column;align-items:flex-start}.section-head .action-row{width:100%}.shelf-heading h3{font-size:var(--body)}.collection{padding:10px 8px}.artifact button.pick{min-height:105px}.artifact svg{height:70px}.artifact .detail-pick{min-height:44px}.case-heading{letter-spacing:0}.case-plaque{left:20%;right:20%}.placed .object-label{padding:0 2px}.entry-overlay .eyebrow{letter-spacing:.1em}.entry-bottom p{font-size:var(--small)}nav{gap:10px}.quote-editor{grid-template-columns:1fr 1fr}.final-slots{grid-template-columns:1fr 1fr}.final-artifact{padding:10px}.final-artifact svg{height:140px}.cabinet-tools{margin-top:8px}.cabinet-tools .action-row{gap:6px}.cabinet-tools button{font-size:var(--small);padding:3px 7px}}
-/* V3：展柜收窄至恰好容纳 7 件展品 */
-.exhibit-zone{max-width:1060px}
-.cabinet{max-width:1040px;margin:auto}
-@media(min-width:769px){.cabinet{aspect-ratio:1040/590}}
-@media(min-width:1001px){.cabinet{max-width:1040px;width:min(1040px,calc(max(250px,100vh - 590px) * 2.6))}}
-@media(min-width:1600px){.cabinet{max-width:1040px}}
-.cabinet{overflow:hidden}
+/* 用原展柜的宽高计算展品尺寸，加长展柜时展品不会随之拉宽。 */
+.exhibit-zone{max-width:none;min-width:0}
+.cabinet-scroll{container-type:inline-size;overflow-x:auto}
+.cabinet{
+ --old-width:min(1040px,100cqw);--old-height:calc(var(--old-width) * 590 / 1040);
+ --glass-ratio:.876;--length:2.4;
+ width:max(100%,calc(var(--old-width) * var(--length)));max-width:none;
+ height:calc(var(--old-height) * 1.25);aspect-ratio:auto;overflow:hidden;touch-action:pan-x pan-y
+}
+@media(min-width:1001px){.cabinet{--old-height:max(250px,calc(100vh - 590px));--old-width:min(100cqw,1040px,calc(var(--old-height) * 2.6))}}
+@media(max-width:768px){.cabinet{--old-height:calc(var(--old-width) / 1.55);--glass-ratio:.86;--length:3.5}}
+.display-area{touch-action:pan-x pan-y}
 .case-plaque{bottom:4%;height:13%}
-@media(min-width:769px){.placed{--base-w:12%}.placed[data-kind="weapon"]{--base-w:9.5%}.placed[data-kind="wide"]{--base-w:15%}}
-.placed{--w:calc(var(--base-w) * var(--scale));--h:min(100%,calc(var(--base-h) * var(--scale)));width:var(--w);height:var(--h);min-height:0;left:clamp(calc(var(--w) / 2),var(--x),calc(100% - var(--w) / 2));top:clamp(calc(var(--h) / 2),var(--y),calc(100% - var(--h) / 2))}
+.placed{--width-ratio:.12}
+.placed[data-kind="weapon"]{--width-ratio:.095}
+.placed[data-kind="wide"]{--width-ratio:.15}
+@media(max-width:768px){
+ .placed{--width-ratio:.19}
+ .placed[data-kind="weapon"]{--width-ratio:.14}
+ .placed[data-kind="wide"]{--width-ratio:.22}
+}
+.placed{
+ width:calc(var(--old-width) * var(--glass-ratio) * var(--width-ratio) * 1.75 * var(--scale));
+ --h:calc(min(100%,var(--base-h) * 1.75) * .8 * var(--scale));
+ height:var(--h);min-height:0;left:var(--x);top:clamp(calc(var(--h) / 2),var(--y),calc(100% - var(--h) / 2))
+}
+.placed svg{min-height:0;height:max(50%,calc(100% - 30px))}
+.stage-title{text-align:center;padding:4px;border-bottom:1px solid #b59872;font-weight:600}
 #sizeTools:not([hidden]){display:inline-flex;align-items:center;gap:.4em}#sizeValue{min-width:4ch;text-align:center;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
-<header><a class="brand" href="无衣_01_入馆.html" id="home">秦风烈烈 · 先秦战争主题展</a><div id="saveStatus" role="status">正在读取本地进度</div></header>
-<nav aria-label="布展阶段"><button data-href="无衣_01_入馆.html">01 入馆</button><button aria-current="step">02 布展</button></nav>
+<header><span class="brand">秦风烈烈 · 先秦战争主题展</span><div id="saveStatus" role="status">正在读取本地进度</div></header>
+<div class="stage-title">布展</div>
 <main>
 <section id="page1" class="page" aria-labelledby="curateTitle">
 <div class="section-head"><div><p class="eyebrow">秦风烈烈 · 先秦战争主题展</p><h2 id="curateTitle" tabindex="-1">岂曰无衣</h2></div><div class="action-row"><button id="helpOpen">布展任务</button><button id="galleryFullscreen">全屏</button></div></div>
 <div class="workbench"><div class="exhibit-zone"><div class="case-heading"><span>第一展柜 / 等待你们的选择</span><span id="count">已陈列 0 件</span></div>
-<div class="cabinet" id="cabinet"><svg class="case-frame" viewBox="0 0 1200 590" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="caseWall" x2="0" y2="1"><stop stop-color="#8e7151"/><stop offset="1" stop-color="#cfb993"/></linearGradient><linearGradient id="glassSheen" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".17"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient><linearGradient id="stone" x2="0" y2="1"><stop stop-color="#eee3c9"/><stop offset="1" stop-color="#c5b499"/></linearGradient><filter id="lightGlow"><feGaussianBlur stdDeviation="12"/></filter></defs><path d="M85 28H1085L1170 65V510H85Z" fill="#201c18"/><path d="M118 76H1084V434H118Z" fill="url(#caseWall)"/><path d="M109 58H1080L1138 90H54Z" fill="#e9dec4"/><path d="M120 62H405L424 80H90Z M433 62H713L732 80H452Z M742 62H1066L1100 80H762Z" fill="#fff8df"/><path d="M82 96H1118" stroke="#ffe9b9" stroke-width="20" opacity=".5" filter="url(#lightGlow)"/><path d="M122 418H1084L1148 472H46Z" fill="url(#stone)"/><path d="M46 472H1148V564H46Z" fill="#211e1a"/><path d="M1148 472 1180 444V540L1148 564Z" fill="#141310"/><path d="M46 472H1148V488H46Z" fill="#302922"/><path d="M46 92H1148V472H46Z" fill="url(#glassSheen)" stroke="#a6a394" stroke-opacity=".7" stroke-width="2"/><path d="M1148 92 1180 65V444L1148 472Z" fill="#fff" fill-opacity=".06" stroke="#9b9c8c" stroke-width="2"/><path d="M46 45H1148V92H46Z" fill="#24211c"/><path d="M93 94H1115L1083 110H125Z" fill="#f4e4b6"/><path d="M122 97h290m18 0h290m18 0h350" stroke="#fff5d4" stroke-width="8"/><path d="m46 45 39-17h1095l-32 17Z" fill="#41372b"/><path d="m1148 45 32-17v37l-32 27Z" fill="#181613"/><path d="M73 104V458M1130 105V458" stroke="#fff8de" stroke-opacity=".3" stroke-width="3"/><path d="m120 115 155 0-100 284H73Z" fill="#fff" fill-opacity=".035"/></svg>
-<div id="displayArea" class="display-area" tabindex="0" role="group" aria-label="空展柜，选中展品后点击柜内位置放置，或按回车自动放置"><div id="placedItems"></div></div><div class="case-plaque">秦 风 · 无 衣</div></div>
+<div class="cabinet-scroll"><div class="cabinet" id="cabinet"><svg class="case-frame" viewBox="0 0 1200 590" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="caseWall" x2="0" y2="1"><stop stop-color="#8e7151"/><stop offset="1" stop-color="#cfb993"/></linearGradient><linearGradient id="glassSheen" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".17"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient><linearGradient id="stone" x2="0" y2="1"><stop stop-color="#eee3c9"/><stop offset="1" stop-color="#c5b499"/></linearGradient><filter id="lightGlow"><feGaussianBlur stdDeviation="12"/></filter></defs><path d="M85 28H1085L1170 65V510H85Z" fill="#201c18"/><path d="M118 76H1084V434H118Z" fill="url(#caseWall)"/><path d="M109 58H1080L1138 90H54Z" fill="#e9dec4"/><path d="M120 62H405L424 80H90Z M433 62H713L732 80H452Z M742 62H1066L1100 80H762Z" fill="#fff8df"/><path d="M82 96H1118" stroke="#ffe9b9" stroke-width="20" opacity=".5" filter="url(#lightGlow)"/><path d="M122 418H1084L1148 472H46Z" fill="url(#stone)"/><path d="M46 472H1148V564H46Z" fill="#211e1a"/><path d="M1148 472 1180 444V540L1148 564Z" fill="#141310"/><path d="M46 472H1148V488H46Z" fill="#302922"/><path d="M46 92H1148V472H46Z" fill="url(#glassSheen)" stroke="#a6a394" stroke-opacity=".7" stroke-width="2"/><path d="M1148 92 1180 65V444L1148 472Z" fill="#fff" fill-opacity=".06" stroke="#9b9c8c" stroke-width="2"/><path d="M46 45H1148V92H46Z" fill="#24211c"/><path d="M93 94H1115L1083 110H125Z" fill="#f4e4b6"/><path d="M122 97h290m18 0h290m18 0h350" stroke="#fff5d4" stroke-width="8"/><path d="m46 45 39-17h1095l-32 17Z" fill="#41372b"/><path d="m1148 45 32-17v37l-32 27Z" fill="#181613"/><path d="M73 104V458M1130 105V458" stroke="#fff8de" stroke-opacity=".3" stroke-width="3"/><path d="m120 115 155 0-100 284H73Z" fill="#fff" fill-opacity=".035"/></svg>
+<div id="displayArea" class="display-area" tabindex="0" role="group" aria-label="空展柜，选中展品后点击柜内位置放置，或按回车自动放置"><div id="placedItems"></div></div><div class="case-plaque">秦 风 · 无 衣</div></div></div>
 <div class="cabinet-tools"><p id="selectionStatus" role="status">从下方选择展品，拖入玻璃展柜。</p><div class="action-row"><span id="sizeTools" role="group" aria-label="展品大小" hidden><button id="smaller" aria-label="缩小展品" title="缩小展品">−</button><output id="sizeValue">100%</output><button id="larger" aria-label="放大展品" title="放大展品">＋</button></span><button id="cancelSelection" hidden>取消选择</button><button id="inspectSelected" hidden>查看展品</button><button id="removeSelected" hidden>移出展柜</button><button id="check">讨论选品依据</button></div></div><p id="matchResult" role="status"></p></div>
 <aside class="collection"><div class="shelf-heading"><h3>展品备选区</h3><p>读课文 · 选展品 · 说依据</p><span class="fine">拖拽入柜，或选中后点击柜内位置</span></div><div id="tray"></div></aside></div>
 </section>
@@ -84,11 +102,16 @@ items.push(
 );
 const byId=id=>items.find(x=>x.id===id);
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-function initialState(){return{version:3,placements:[]};}
+function initialState(){return{version:4,placements:[]};}
+const slotCenters=Array.from({length:CAPACITY},(_,index)=>(index+0.5)*100/CAPACITY);
+function nearestOpenSlot(x,placements){
+ return slotCenters.filter(center=>!placements.some(p=>p.x===center))
+  .reduce((best,center)=>Math.abs(center-x)<Math.abs(best-x)?center:best);
+}
 function validatedState(raw){
- if(!raw||raw.version!==3||!Array.isArray(raw.placements))throw Error('Invalid saved state');
+ if(!raw||![3,4].includes(raw.version)||!Array.isArray(raw.placements))throw Error('Invalid saved state');
  const s=initialState(),seen=new Set();
- for(const p of raw.placements){if(p&&byId(p.id)&&!seen.has(p.id)&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&s.placements.length<CAPACITY){seen.add(p.id);s.placements.push({id:p.id,x:clamp(p.x,7,93),y:clamp(p.y,40,60),scale:Number.isFinite(p.scale)?clamp(p.scale,0.5,2):1});}}
+ for(const p of raw.placements){if(p&&byId(p.id)&&!seen.has(p.id)&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&s.placements.length<CAPACITY){seen.add(p.id);s.placements.push({id:p.id,x:nearestOpenSlot(p.x,s.placements),y:clamp(p.y,40,60),scale:raw.version===4&&Number.isFinite(p.scale)?clamp(p.scale,0.25,1.25):1});}}
  return s;
 }
 let state=initialState(),storageIssue='',selected=null,toastTimer;
@@ -100,9 +123,16 @@ function assign(id,x,y){
  if(!byId(id)||!Number.isFinite(x)||!Number.isFinite(y))return;
  const existing=state.placements.findIndex(i=>i.id===id);
  if(existing<0&&state.placements.length>=CAPACITY){notify(`展柜最多陈列 ${CAPACITY} 件展品，请先移出一件。`);return;}
- const p={id,x:clamp(x,7,93),y:clamp(y,40,60),scale:state.placements[existing]?.scale??1};
+ let center;
+ if(existing<0)center=nearestOpenSlot(x,state.placements);
+ else{
+  center=nearestOpenSlot(x,[]);
+  const neighbor=state.placements.find(p=>p.x===center&&p.id!==id);
+  if(neighbor)neighbor.x=state.placements[existing].x;
+ }
+ const p={id,x:center,y:clamp(y,40,60),scale:state.placements[existing]?.scale??1};
  if(existing<0)state.placements.push(p);else state.placements[existing]=p;
- selected=id;save();renderCurate();notify(`“${byId(id).name}”已放入展柜，可继续拖动调整。`);
+ selected=id;save();renderCurate();document.querySelector('.placed.selected')?.scrollIntoView({block:'nearest',inline:'nearest'});notify(`“${byId(id).name}”已放入展柜，可继续拖动调整。`);
 }
 function assignAtPoint(id,x,y){const r=$('displayArea').getBoundingClientRect();assign(id,(x-r.left)/r.width*100,(y-r.top)/r.height*100);}
 function autoPlace(id){const n=state.placements.length;assign(id,10+(n%CAPACITY)*13.4,54);}
@@ -118,7 +148,7 @@ function renderCurate(){
  $('placedItems').innerHTML=state.placements.map(p=>{const i=byId(p.id);return `<button class="placed ${selected===p.id?'selected':''}" data-item="${i.id}" data-kind="${i.kind||'cloth'}" style="--x:${p.x}%;--y:${p.y}%;--scale:${p.scale}" aria-label="柜内${i.name}，可拖动调整位置" aria-pressed="${selected===p.id}">${i.art}<span class="object-label">${i.name}</span></button>`;}).join('');
  const placed=state.placements.find(p=>p.id===selected);
  $('sizeTools').hidden=!placed;
- if(placed){$('sizeValue').value=Math.round(placed.scale*100)+'%';$('smaller').disabled=placed.scale<=0.5;$('larger').disabled=placed.scale>=2;}
+ if(placed){$('sizeValue').value=Math.round(placed.scale*100)+'%';$('smaller').disabled=placed.scale<=0.25;$('larger').disabled=placed.scale>=1.25;}
  $('count').textContent=`已陈列 ${state.placements.length} / ${CAPACITY} 件`;
  $('selectionStatus').textContent=selected?`已选“${byId(selected).name}”：点击柜内放置，或继续拖动调整。`:'从下方选择展品，拖入玻璃展柜；点击也能放置。';
  $('displayArea').setAttribute('aria-label',state.placements.length?'展柜，选中展品后点击位置放置':'空展柜，选中展品后点击位置放置');
@@ -127,7 +157,7 @@ function renderCurate(){
 function resizeSelected(delta){
  const placed=state.placements.find(p=>p.id===selected);
  if(!placed)return;
- placed.scale=clamp(placed.scale+delta,0.5,2);
+ placed.scale=clamp(placed.scale+delta,0.25,1.25);
  save();renderCurate();
 }
 $('smaller').addEventListener('click',()=>resizeSelected(-0.25));
