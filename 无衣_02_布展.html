@@ -93,6 +93,11 @@ h1[tabindex]:focus,h2[tabindex]:focus{outline:none}
  .cabinet-tools{flex-wrap:wrap}.cabinet-tools p{line-height:1.1}
  .collection{padding-right:66px}
 }
+.artifact button.pick{aspect-ratio:1;min-height:0;justify-content:center}
+.artifact .pick svg{flex:1;min-height:0;height:0}
+@media screen and (min-width:900px) and (min-height:540px) and (orientation:landscape){
+ .collection #tray{grid-template-columns:repeat(10,minmax(0, min(100%,12dvh)));justify-content:space-evenly}
+}
 </style>
 </head>
 <body>
@@ -101,7 +106,7 @@ h1[tabindex]:focus,h2[tabindex]:focus{outline:none}
 <main>
 <section id="page1" class="page" aria-labelledby="curateTitle">
 <div class="section-head"><div><p class="eyebrow">秦风烈烈 · 先秦战争主题展</p><h2 id="curateTitle" tabindex="-1">岂曰无衣</h2></div><div class="action-row"><button id="helpOpen">布展任务</button><button id="galleryFullscreen">全屏</button></div></div>
-<div class="workbench"><div class="exhibit-zone"><div class="case-heading"><span>第一展柜 / 等待你们的选择</span><span id="count">已陈列 0 件</span></div>
+<div class="workbench"><div class="exhibit-zone">
 <div class="cabinet-scroll"><div class="cabinet" id="cabinet"><svg class="case-frame" viewBox="0 0 1200 590" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="caseWall" x2="0" y2="1"><stop stop-color="#8e7151"/><stop offset="1" stop-color="#cfb993"/></linearGradient><linearGradient id="glassSheen" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".17"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient><linearGradient id="stone" x2="0" y2="1"><stop stop-color="#eee3c9"/><stop offset="1" stop-color="#c5b499"/></linearGradient><filter id="lightGlow"><feGaussianBlur stdDeviation="12"/></filter></defs><path d="M85 28H1085L1170 65V510H85Z" fill="#201c18"/><path d="M118 76H1084V434H118Z" fill="url(#caseWall)"/><path d="M109 58H1080L1138 90H54Z" fill="#e9dec4"/><path d="M120 62H405L424 80H90Z M433 62H713L732 80H452Z M742 62H1066L1100 80H762Z" fill="#fff8df"/><path d="M82 96H1118" stroke="#ffe9b9" stroke-width="20" opacity=".5" filter="url(#lightGlow)"/><path d="M122 418H1084L1148 472H46Z" fill="url(#stone)"/><path d="M46 472H1148V564H46Z" fill="#211e1a"/><path d="M1148 472 1180 444V540L1148 564Z" fill="#141310"/><path d="M46 472H1148V488H46Z" fill="#302922"/><path d="M46 92H1148V472H46Z" fill="url(#glassSheen)" stroke="#a6a394" stroke-opacity=".7" stroke-width="2"/><path d="M1148 92 1180 65V444L1148 472Z" fill="#fff" fill-opacity=".06" stroke="#9b9c8c" stroke-width="2"/><path d="M46 45H1148V92H46Z" fill="#24211c"/><path d="M93 94H1115L1083 110H125Z" fill="#f4e4b6"/><path d="M122 97h290m18 0h290m18 0h350" stroke="#fff5d4" stroke-width="8"/><path d="m46 45 39-17h1095l-32 17Z" fill="#41372b"/><path d="m1148 45 32-17v37l-32 27Z" fill="#181613"/><path d="M73 104V458M1130 105V458" stroke="#fff8de" stroke-opacity=".3" stroke-width="3"/><path d="m120 115 155 0-100 284H73Z" fill="#fff" fill-opacity=".035"/></svg>
 <div id="displayArea" class="display-area" tabindex="0" role="group" aria-label="空展柜，选中展品后点击柜内位置放置，或按回车自动放置"><div id="placedItems"></div></div><div class="case-plaque">秦 风 · 无 衣</div></div></div>
 <div class="cabinet-tools"><p id="selectionStatus" role="status">从下方选择展品，拖入玻璃展柜。</p><div class="action-row"><span id="sizeTools" role="group" aria-label="展品大小" hidden><button id="smaller" aria-label="缩小展品" title="缩小展品">−</button><output id="sizeValue">100%</output><button id="larger" aria-label="放大展品" title="放大展品">＋</button></span><button id="cancelSelection" hidden>取消选择</button><button id="inspectSelected" hidden>查看展品</button><button id="removeSelected" hidden>移出展柜</button><button id="check">讨论选品依据</button></div></div><p id="matchResult" role="status"></p></div>
@@ -203,7 +208,6 @@ function renderCurate(){
  const placed=state.placements.find(p=>p.id===selected);
  $('sizeTools').hidden=!placed;
  if(placed){$('sizeValue').value=Math.round(placed.scale*100)+'%';$('smaller').disabled=placed.scale<=0.25;$('larger').disabled=placed.scale>=1.25;}
- $('count').textContent=`已陈列 ${state.placements.length} / ${CAPACITY} 件`;
  $('selectionStatus').textContent=selected?`已选“${byId(selected).name}”：点击柜内放置，或继续拖动调整。`:'从下方选择展品，拖入玻璃展柜；点击也能放置。';
  $('displayArea').setAttribute('aria-label',state.placements.length?'展柜，选中展品后点击位置放置':'空展柜，选中展品后点击位置放置');
  $('cancelSelection').hidden=!selected;$('inspectSelected').hidden=!selected;$('removeSelected').hidden=!state.placements.some(p=>p.id===selected);$('matchResult').textContent='';
